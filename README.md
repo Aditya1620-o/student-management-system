@@ -2,6 +2,12 @@
 
 A full-stack (MERN) web app where an admin logs in and manages student records: add, view, update, delete, search and browse page by page.
 
+## Live Demo
+
+**[student-management-system-ochre-three.vercel.app](https://student-management-system-ochre-three.vercel.app)**
+
+> The backend runs on Render's free plan, which sleeps when unused. The first load can take about a minute while it wakes up; after that it's fast.
+
 ## Features
 
 - **Admin login** with JWT authentication (tokens expire after 1 hour)
