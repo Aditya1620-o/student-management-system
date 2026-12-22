@@ -43,12 +43,28 @@ function buildSearchFilter(search) {
   return { $or: conditions };
 }
 
-// GET /api/students?search=abc
+// GET /api/students?search=abc&page=1&limit=10
 router.get('/students', auth, async (req, res) => {
   try {
     const filter = buildSearchFilter(req.query.search);
-    const students = await Student.find(filter).sort({ roll: 1 });
-    res.json(students);
+
+    // Read page and limit from the URL, with safe defaults (limit capped at 100).
+    const page = Math.max(parseInt(req.query.page, 10) || 1, 1);
+    const limit = Math.min(Math.max(parseInt(req.query.limit, 10) || 10, 1), 100);
+
+    // Get one page of matching students and the total count at the same time.
+    const [students, total] = await Promise.all([
+      Student.find(filter).sort({ roll: 1 }).skip((page - 1) * limit).limit(limit),
+      Student.countDocuments(filter),
+    ]);
+
+    res.json({
+      students,
+      page,
+      limit,
+      total,
+      totalPages: Math.max(Math.ceil(total / limit), 1),
+    });
   } catch (err) {
     handleError(err, res);
   }

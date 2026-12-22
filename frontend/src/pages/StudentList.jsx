@@ -3,19 +3,26 @@ import { Link } from 'react-router-dom';
 import api, { errorMessage } from '../api';
 import "../css/studentList.css";
 
+const PAGE_SIZE = 10; // students per page
+
 const StudentList = () => {
   const [students, setStudents] = useState([]);
   const [search, setSearch] = useState('');
+  const [page, setPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+  const [total, setTotal] = useState(0);
 
-  // Ask the backend for students matching the search text.
+  // Ask the backend for one page of students matching the search text.
   const fetchStudents = useCallback(async () => {
     try {
-      const res = await api.get('/students', { params: { search } });
-      setStudents(res.data);
+      const res = await api.get('/students', { params: { search, page, limit: PAGE_SIZE } });
+      setStudents(res.data.students);
+      setTotalPages(res.data.totalPages);
+      setTotal(res.data.total);
     } catch (err) {
       if (err.response?.status !== 401) alert(errorMessage(err, 'Failed to fetch students'));
     }
-  }, [search]);
+  }, [search, page]);
 
   // Wait 300ms after the user stops typing, then search (avoids a request per key press).
   useEffect(() => {
@@ -27,7 +34,9 @@ const StudentList = () => {
     if (window.confirm('Are you sure?')) {
       try {
         await api.delete(`/students/${id}`);
-        fetchStudents();
+        // If we deleted the last student on this page, go back one page.
+        if (students.length === 1 && page > 1) setPage(page - 1);
+        else fetchStudents();
       } catch (err) {
         if (err.response?.status !== 401) alert(errorMessage(err, 'Failed to delete student'));
       }
@@ -44,7 +53,10 @@ const StudentList = () => {
           className="search-input"
           placeholder="Search by name, roll or course"
           value={search}
-          onChange={(e) => setSearch(e.target.value)}
+          onChange={(e) => {
+            setSearch(e.target.value);
+            setPage(1); // a new search starts from the first page
+          }}
         />
       </div>
       <table className="student-table">
@@ -79,6 +91,12 @@ const StudentList = () => {
           ))}
         </tbody>
       </table>
+
+      <div className="pagination">
+        <button onClick={() => setPage(page - 1)} disabled={page <= 1}>Previous</button>
+        <span>Page {page} of {totalPages} ({total} students)</span>
+        <button onClick={() => setPage(page + 1)} disabled={page >= totalPages}>Next</button>
+      </div>
     </div>
   );
 };
