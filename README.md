@@ -1,6 +1,6 @@
 # Student Management System
 
-A full-stack (MERN) web app where an admin logs in and manages student records: add, view, update and delete.
+A full-stack (MERN) web app where an admin logs in and manages student records: add, view, update, delete, search and browse page by page.
 
 ## Features
 
@@ -8,6 +8,9 @@ A full-stack (MERN) web app where an admin logs in and manages student records: 
 - **Automatic logout** when the token expires or is invalid
 - **Student records**: name, roll number, email, phone, age and course
 - **Add, view, update and delete** students
+- **Search** by name, roll number or course (search starts as you type)
+- **Pagination**: 10 students per page with Previous / Next buttons, done in the backend
+- **Search and pagination work together**: results are filtered first, then split into pages
 - **Validation** on both the form and the server:
   - roll number, email and phone must be unique
   - phone must be 7–15 digits, optionally starting with `+`
@@ -24,7 +27,7 @@ A full-stack (MERN) web app where an admin logs in and manages student records: 
 | Backend  | Node.js, Express 4 |
 | Database | MongoDB with Mongoose 7 |
 | Auth     | JSON Web Tokens (`jsonwebtoken`), password hashing (`bcryptjs`) |
-| Testing  | Jest, React Testing Library |
+| Testing  | Node test runner (API), Jest + React Testing Library (frontend) |
 
 ## Project Structure
 
@@ -36,6 +39,7 @@ A full-stack (MERN) web app where an admin logs in and manages student records: 
 │   ├── routes/                # /api/login and /api/students
 │   ├── seedAdmin.js           # creates the admin account on startup
 │   ├── server.js              # Express app entry point
+│   ├── tests/api.test.js      # end-to-end API tests
 │   └── .env.example           # template for environment variables
 └── frontend/                  # React app
     └── src/
@@ -102,6 +106,17 @@ The app opens at `http://localhost:3000`. Log in with your admin email and passw
 
 ### 5. Run the tests
 
+**Backend API tests.** Keep the backend running (step 3), then in another terminal:
+
+```bash
+cd backend
+npm test
+```
+
+They test login, add, view, update, delete, search and pagination with 25 fake students and delete them afterwards.
+
+**Frontend tests.**
+
 ```bash
 cd frontend
 npm test
@@ -114,8 +129,30 @@ All `/api/students` routes need the header `Authorization: Bearer <token>`.
 | Method | Endpoint            | Description |
 |--------|---------------------|-------------|
 | POST   | `/api/login`        | Log in; returns a token |
-| GET    | `/api/students`     | List all students |
+| GET    | `/api/students`     | List students (with search and pagination) |
 | GET    | `/api/students/:id` | Get one student |
 | POST   | `/api/students`     | Add a student |
 | PUT    | `/api/students/:id` | Update a student |
 | DELETE | `/api/students/:id` | Delete a student |
+
+### Search and pagination
+
+`GET /api/students` accepts these optional query parameters:
+
+| Parameter | Default | Description |
+|-----------|---------|-------------|
+| `search`  | none    | Matches name or course (partial, not case-sensitive) or the exact roll number |
+| `page`    | `1`     | Page number to return |
+| `limit`   | `10`    | Students per page (maximum 100) |
+
+Example: `GET /api/students?search=physics&page=2&limit=10`
+
+```json
+{
+  "students": [ /* up to 10 students, sorted by roll number */ ],
+  "page": 2,
+  "limit": 10,
+  "total": 25,
+  "totalPages": 3
+}
+```
