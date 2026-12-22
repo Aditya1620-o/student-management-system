@@ -1,0 +1,8 @@
+# libraries (can be installed again)
+node_modules/
+
+# auto-generated
+build/
+
+# secrets
+.env
