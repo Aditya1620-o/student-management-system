@@ -37,7 +37,7 @@ A full-stack (MERN) web app where an admin logs in and manages student records: 
 │   ├── seedAdmin.js           # creates the admin account on startup
 │   ├── server.js              # Express app entry point
 │   └── .env.example           # template for environment variables
-└── fontend/                   # React app
+└── frontend/                  # React app
     └── src/
         ├── api.js             # shared Axios client (token + auto logout)
         ├── Layout/Navbar.jsx
@@ -93,7 +93,7 @@ The API runs at `http://localhost:5000`. On first start it creates the admin acc
 In a second terminal:
 
 ```bash
-cd fontend
+cd frontend
 npm install
 npm start
 ```
@@ -103,7 +103,7 @@ The app opens at `http://localhost:3000`. Log in with your admin email and passw
 ### 5. Run the tests
 
 ```bash
-cd fontend
+cd frontend
 npm test
 ```
 
