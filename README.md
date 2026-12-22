@@ -19,6 +19,8 @@ A full-stack (MERN) web app where an admin logs in and manages student records: 
 - **Delete confirmation popup** inside the app, showing the student's name
 - **Clean, responsive admin dashboard design**: works on phones, with visible keyboard focus and readable contrast
 - **Protected API**: every student route requires a valid token
+- **Login rate limit**: after 10 failed logins in 15 minutes, that IP address must wait (stops password guessing)
+- **CORS allow-list**: only `localhost:3000` and your deployed frontend can call the API from a browser
 - **Admin account created automatically** from environment variables on first start
 
 ## Screenshots
@@ -51,10 +53,10 @@ A full-stack (MERN) web app where an admin logs in and manages student records: 
 
 | Layer    | Technology |
 |----------|------------|
-| Frontend | React 19, React Router 7, Axios, Create React App, plain CSS (Inter font) |
-| Backend  | Node.js, Express 4 |
-| Database | MongoDB with Mongoose 7 |
-| Auth     | JSON Web Tokens (`jsonwebtoken`), password hashing (`bcryptjs`) |
+| Frontend | React 19, React Router 7, Axios, Create React App, plain CSS (Inter font); deployed on Vercel |
+| Backend  | Node.js, Express 4; deployed on Render |
+| Database | MongoDB with Mongoose 7 (MongoDB Atlas in production) |
+| Auth     | JSON Web Tokens (`jsonwebtoken`), password hashing (`bcryptjs`), login rate limit (`express-rate-limit`) |
 | Testing  | Node test runner (API), Jest + React Testing Library (frontend) |
 
 ## Project Structure
@@ -62,14 +64,18 @@ A full-stack (MERN) web app where an admin logs in and manages student records: 
 ```
 .
 ├── backend/
-│   ├── middleware/auth.js     # JWT check for protected routes
+│   ├── middleware/
+│   │   ├── auth.js            # JWT check for protected routes
+│   │   └── loginLimiter.js    # limits failed login attempts
 │   ├── models/                # Admin and Student schemas
 │   ├── routes/                # /api/login and /api/students
 │   ├── seedAdmin.js           # creates the admin account on startup
 │   ├── server.js              # Express app entry point
-│   ├── tests/api.test.js      # end-to-end API tests
+│   ├── tests/                 # API and rate-limit tests
 │   └── .env.example           # template for environment variables
 └── frontend/                  # React app
+    ├── vercel.json            # lets Vercel serve pages like /students on refresh
+    ├── .env.example           # REACT_APP_API_URL for the deployed backend
     └── src/
         ├── api.js             # shared Axios client (token + auto logout)
         ├── components/        # ConfirmDialog (delete popup)
@@ -110,6 +116,7 @@ The backend `.env` needs these variables:
 | `PORT`           | Port the backend listens on (the frontend expects `5000`) |
 | `ADMIN_EMAIL`    | Email of the admin account created on first start |
 | `ADMIN_PASSWORD` | Password of the admin account created on first start |
+| `FRONTEND_URL`   | Deployed frontend address allowed by CORS (leave empty locally) |
 
 > Never commit your real `.env` file. It is already listed in `.gitignore`.
 
@@ -134,6 +141,8 @@ npm start
 
 The app opens at `http://localhost:3000`. Log in with your admin email and password.
 
+Locally the frontend needs no `.env`: requests to `/api` are forwarded to `http://localhost:5000` by the `proxy` setting in `frontend/package.json`.
+
 ### 5. Run the tests
 
 **Backend API tests.** Keep the backend running (step 3), then in another terminal:
@@ -143,7 +152,7 @@ cd backend
 npm test
 ```
 
-They test login, add, view, update, delete, search and pagination with 25 fake students and delete them afterwards.
+They test the health check, CORS, login, add, view, update, delete, search and pagination with 25 fake students, and delete them afterwards. The login rate limit is tested on a separate mini server, so your admin login is never blocked.
 
 **Frontend tests.**
 
@@ -152,13 +161,87 @@ cd frontend
 npm test
 ```
 
+## Deployment
+
+The app is deployed in three parts:
+
+| Part     | Service       | Folder      |
+|----------|---------------|-------------|
+| Database | MongoDB Atlas | none        |
+| Backend  | Render        | `backend/`  |
+| Frontend | Vercel        | `frontend/` |
+
+Do the steps in this order, because each part needs the address of the one before it.
+
+### 1. Database: MongoDB Atlas
+
+1. Create a free account at [mongodb.com/atlas](https://www.mongodb.com/atlas) and create a free **M0** cluster.
+2. **Database Access** → add a database user with a username and a strong password.
+3. **Network Access** → add `0.0.0.0/0` (allow from anywhere). Render's free plan has no fixed IP address, so this is needed; the database password still protects it.
+4. **Connect** → **Drivers** → copy the connection string and add the database name before the `?`:
+   ```
+   mongodb+srv://<user>:<password>@<cluster>.mongodb.net/student-management?retryWrites=true&w=majority
+   ```
+   If the password contains special characters such as `@` or `#`, [URL-encode](https://www.urlencoder.org/) it.
+
+### 2. Backend: Render
+
+1. At [render.com](https://render.com), choose **New** → **Web Service** and connect this GitHub repository.
+2. Settings:
+
+   | Setting           | Value          |
+   |-------------------|----------------|
+   | Root Directory    | `backend`      |
+   | Runtime           | Node           |
+   | Build Command     | `npm install`  |
+   | Start Command     | `npm start`    |
+   | Health Check Path | `/api/health`  |
+
+3. **Environment variables** (don't set `PORT`; Render sets it automatically):
+
+   | Variable         | Value |
+   |------------------|-------|
+   | `MONGO_URI`      | Your Atlas connection string from step 1 |
+   | `JWT_SECRET`     | A long random string, e.g. from `node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"` |
+   | `ADMIN_EMAIL`    | The admin's email |
+   | `ADMIN_PASSWORD` | A strong admin password |
+   | `FRONTEND_URL`   | Leave empty for now; you set it in step 4 |
+
+4. Deploy. Your backend address looks like `https://your-backend.onrender.com`. Check that `https://your-backend.onrender.com/api/health` shows `{"status":"ok"}`.
+
+> On Render's free plan the server sleeps when unused, so the first request after a while can take about a minute.
+
+### 3. Frontend: Vercel
+
+1. At [vercel.com](https://vercel.com), choose **Add New** → **Project** and import this GitHub repository.
+2. Set **Root Directory** to `frontend`. Vercel detects Create React App by itself (build command `npm run build`, output folder `build`).
+3. **Environment variable**:
+
+   | Variable            | Value |
+   |---------------------|-------|
+   | `REACT_APP_API_URL` | Your Render address, e.g. `https://your-backend.onrender.com` (no `/api` at the end) |
+
+4. Deploy. Your frontend address looks like `https://your-app.vercel.app`.
+
+`frontend/vercel.json` sends every page address to `index.html`, so refreshing `/students` loads the app instead of a 404 error.
+
+> `REACT_APP_API_URL` is built into the app when Vercel builds it. If you change it later, redeploy the frontend.
+
+### 4. Connect the frontend to the backend
+
+1. In Render, set `FRONTEND_URL` to your Vercel address, e.g. `https://your-app.vercel.app`, and save. Render restarts the backend.
+2. Open your Vercel address and log in with `ADMIN_EMAIL` and `ADMIN_PASSWORD`.
+
+If the browser console shows a **CORS** error, check that `FRONTEND_URL` exactly matches the address in the browser bar (with `https://`).
+
 ## API Endpoints
 
 All `/api/students` routes need the header `Authorization: Bearer <token>`.
 
 | Method | Endpoint            | Description |
 |--------|---------------------|-------------|
-| POST   | `/api/login`        | Log in; returns a token |
+| GET    | `/api/health`       | Health check (no login needed) |
+| POST   | `/api/login`        | Log in; returns a token. Limited to 10 failed attempts per 15 minutes |
 | GET    | `/api/students`     | List students (with search and pagination) |
 | GET    | `/api/students/:id` | Get one student |
 | POST   | `/api/students`     | Add a student |

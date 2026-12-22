@@ -39,6 +39,26 @@ test.after(async () => {
   for (const id of createdIds) await call('DELETE', `/students/${id}`);
 });
 
+test('health check works', async () => {
+  const res = await call('GET', '/health');
+  assert.strictEqual(res.status, 200);
+  assert.strictEqual(res.data.status, 'ok');
+});
+
+test('CORS: allows localhost:3000 and blocks other websites', async () => {
+  const fromApp = await fetch(BASE + '/health', { headers: { Origin: 'http://localhost:3000' } });
+  assert.strictEqual(fromApp.headers.get('access-control-allow-origin'), 'http://localhost:3000');
+
+  const fromOther = await fetch(BASE + '/health', { headers: { Origin: 'https://evil.example.com' } });
+  assert.strictEqual(fromOther.headers.get('access-control-allow-origin'), null);
+});
+
+test('CORS: allows FRONTEND_URL', { skip: !process.env.FRONTEND_URL && 'FRONTEND_URL not set' }, async () => {
+  const origin = process.env.FRONTEND_URL.replace(/\/$/, '');
+  const res = await fetch(BASE + '/health', { headers: { Origin: origin } });
+  assert.strictEqual(res.headers.get('access-control-allow-origin'), origin);
+});
+
 test('login: wrong password is rejected', async () => {
   const res = await call('POST', '/login', { email: process.env.ADMIN_EMAIL, password: 'wrong-password' });
   assert.strictEqual(res.status, 400);

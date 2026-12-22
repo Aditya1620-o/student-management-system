@@ -1,6 +1,12 @@
 import axios from 'axios';
 
-const api = axios.create({ baseURL: '/api' });
+// Where the backend lives:
+// - Deployed: REACT_APP_API_URL, e.g. https://your-backend.onrender.com
+// - Local: not set, so use "/api" and the dev server's proxy (package.json) sends it to localhost:5000
+const API_URL = (process.env.REACT_APP_API_URL || '').replace(/\/$/, '');
+export const API_BASE = API_URL ? `${API_URL}/api` : '/api';
+
+const api = axios.create({ baseURL: API_BASE });
 
 // Attach the saved token to every request.
 api.interceptors.request.use((config) => {

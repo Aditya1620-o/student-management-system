@@ -2,10 +2,12 @@ const express = require('express');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const Admin = require('../models/Admin');
+const createLoginLimiter = require('../middleware/loginLimiter');
 
 const router = express.Router();
 
-router.post('/login', async (req, res) => {
+// Max 10 failed logins per IP every 15 minutes
+router.post('/login', createLoginLimiter(), async (req, res) => {
   const { email, password } = req.body;
   if (!email || !password) return res.status(400).json({ msg: 'Email and password are required' });
   try {
