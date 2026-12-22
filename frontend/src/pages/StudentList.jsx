@@ -45,7 +45,7 @@ const StudentList = () => {
 
   return (
     <div className="container">
-      <h1>Student's List</h1>
+      <h1>Student List</h1>
       <div className="list-toolbar">
         <Link to="/add-student" className="btn-primary">Add Student</Link>
         <input
@@ -59,42 +59,47 @@ const StudentList = () => {
           }}
         />
       </div>
-      <table className="student-table">
-        <thead>
-          <tr>
-            <th>Name</th>
-            <th>Roll</th>
-            <th>Email</th>
-            <th>Phone</th>
-            <th>Age</th>
-            <th>Course</th>
-            <th>Actions</th>
-          </tr>
-        </thead>
-        <tbody>
-          {students.length === 0 && (
-            <tr><td colSpan="7">{search ? 'No students match your search.' : 'No students yet.'}</td></tr>
-          )}
-          {students.map((student) => (
-            <tr key={student._id}>
-              <td>{student.name}</td>
-              <td>{student.roll}</td>
-              <td>{student.email}</td>
-              <td>{student.phone}</td>
-              <td>{student.age}</td>
-              <td>{student.course}</td>
-              <td>
-                <Link to={`/update-student/${student._id}`} className="btn-secondary">Update</Link>
-                <button onClick={() => handleDelete(student._id)} className="btn-danger">Delete</button>
-              </td>
+      {/* Wrapper lets the table scroll sideways on small screens */}
+      <div className="table-wrapper">
+        <table className="student-table">
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Roll</th>
+              <th>Email</th>
+              <th>Phone</th>
+              <th>Age</th>
+              <th>Course</th>
+              <th>Actions</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {students.length === 0 && (
+              <tr><td colSpan="7">{search ? 'No students match your search.' : 'No students yet.'}</td></tr>
+            )}
+            {students.map((student) => (
+              <tr key={student._id}>
+                <td>{student.name}</td>
+                <td>{student.roll}</td>
+                <td>{student.email}</td>
+                <td>{student.phone}</td>
+                <td>{student.age}</td>
+                <td>{student.course}</td>
+                <td>
+                  <div className="action-buttons">
+                    <Link to={`/update-student/${student._id}`} className="btn-secondary">Update</Link>
+                    <button onClick={() => handleDelete(student._id)} className="btn-danger">Delete</button>
+                  </div>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
 
       <div className="pagination">
         <button onClick={() => setPage(page - 1)} disabled={page <= 1}>Previous</button>
-        <span>Page {page} of {totalPages} ({total} students)</span>
+        <span>Page {page} of {totalPages} ({total} {total === 1 ? 'student' : 'students'})</span>
         <button onClick={() => setPage(page + 1)} disabled={page >= totalPages}>Next</button>
       </div>
     </div>

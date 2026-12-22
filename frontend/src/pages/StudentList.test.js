@@ -60,3 +60,12 @@ test('searching sends the text and goes back to page 1', async () => {
     expect(api.get).toHaveBeenLastCalledWith('/students', { params: { search: 'physics', page: 1, limit: 10 } })
   );
 });
+
+test('says "1 student" (not "1 students") when there is one result', async () => {
+  api.get.mockResolvedValue({
+    data: { students: [{ _id: 'x', name: 'Only One', roll: 1, email: 'o@example.com', phone: '1234567', age: 20, course: 'IT' }], page: 1, totalPages: 1, total: 1 },
+  });
+  renderPage();
+  expect(await screen.findByText('Page 1 of 1 (1 student)')).toBeInTheDocument();
+  expect(screen.getByRole('heading', { name: 'Student List' })).toBeInTheDocument();
+});

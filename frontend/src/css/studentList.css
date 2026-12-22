@@ -1,11 +1,22 @@
 .student-table {
   width: 100%;
   border-collapse: collapse;
+}
+
+/* Scroll the table sideways when it is wider than the screen */
+.table-wrapper {
+  overflow-x: auto;
   margin-top: 1rem;
 }
 
+/* Keep each student name and the column titles on one line */
+.student-table td:first-child,
+.student-table th {
+  white-space: nowrap;
+}
+
 .student-table th, .student-table td {
-  padding: 1rem;
+  padding: 0.6rem 0.75rem; /* was 1rem: shorter rows, more students fit */
   text-align: left;
   font-family: 'Fredoka One', cursive;
   border-bottom: 1px solid #cb37fc;
@@ -71,4 +82,25 @@ h1{
 .pagination button:disabled {
   background: #ccc;
   cursor: not-allowed;
+}
+
+/* Update and Delete side by side, never on top of each other */
+.action-buttons {
+  display: flex;
+  gap: 0.5rem;
+}
+
+/* Same size and font for both: the Update link and the Delete button */
+.action-buttons .btn-secondary,
+.action-buttons .btn-danger {
+  display: inline-flex;
+  align-items: center;
+  height: 2rem;
+  padding: 0 0.9rem;
+  margin: 0;                /* the gap above handles spacing */
+  font-family: inherit;
+  font-size: 0.9rem;
+  line-height: 1;
+  white-space: nowrap;
+  text-decoration: none;    /* remove the link underline */
 }
