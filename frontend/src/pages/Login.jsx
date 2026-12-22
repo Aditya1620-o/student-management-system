@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import api, { errorMessage } from '../api';
+import logo from "../asset/logo-icon.png";
 import "../css/login.css";
 
 const Login = ({ setIsAuthenticated }) => {
@@ -23,15 +24,29 @@ const Login = ({ setIsAuthenticated }) => {
   };
 
   return (
-    <div className="login-container">
-      <form className="login-form" onSubmit={handleLogin}>
-        <h2>Admin Login</h2>
-        <input type="email" placeholder="Email" value={email} onChange={(e) => setEmail(e.target.value)} required />
-        <input type="password" placeholder="Password" value={password} onChange={(e) => setPassword(e.target.value)} required />
-        <button type="submit">Login</button>
-        {error && <p className="error">{error}</p>}
+    <main className="login-page">
+      <form className="login-card card" onSubmit={handleLogin}>
+        <img src={logo} alt="" className="login-logo" />
+        <h1>Admin Login</h1>
+        <p className="login-subtitle">Sign in to manage student records</p>
+
+        {error && <p className="error-message" role="alert">{error}</p>}
+
+        <div className="field">
+          <label htmlFor="email">Email</label>
+          <input id="email" className="input" type="email" placeholder="admin@college.edu"
+            value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="username" required />
+        </div>
+
+        <div className="field">
+          <label htmlFor="password">Password</label>
+          <input id="password" className="input" type="password" placeholder="Enter your password"
+            value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" required />
+        </div>
+
+        <button type="submit" className="btn btn-primary login-button">Login</button>
       </form>
-    </div>
+    </main>
   );
 };
 

@@ -15,7 +15,9 @@ A full-stack (MERN) web app where an admin logs in and manages student records: 
   - roll number, email and phone must be unique
   - phone must be 7–15 digits, optionally starting with `+`
   - age must be between 1 and 120
-- **Clear error messages** (for example "A student with this roll already exists")
+- **Clear error messages** shown in the page (for example "A student with this roll already exists")
+- **Delete confirmation popup** inside the app, showing the student's name
+- **Clean, responsive admin dashboard design**: works on phones, with visible keyboard focus and readable contrast
 - **Protected API**: every student route requires a valid token
 - **Admin account created automatically** from environment variables on first start
 
@@ -23,7 +25,7 @@ A full-stack (MERN) web app where an admin logs in and manages student records: 
 
 | Layer    | Technology |
 |----------|------------|
-| Frontend | React 19, React Router 7, Axios, Create React App |
+| Frontend | React 19, React Router 7, Axios, Create React App, plain CSS (Inter font) |
 | Backend  | Node.js, Express 4 |
 | Database | MongoDB with Mongoose 7 |
 | Auth     | JSON Web Tokens (`jsonwebtoken`), password hashing (`bcryptjs`) |
@@ -44,8 +46,10 @@ A full-stack (MERN) web app where an admin logs in and manages student records: 
 └── frontend/                  # React app
     └── src/
         ├── api.js             # shared Axios client (token + auto logout)
+        ├── components/        # ConfirmDialog (delete popup)
+        ├── css/               # global.css holds the colour variables
         ├── Layout/Navbar.jsx
-        └── pages/             # Login, StudentList, AddStudent, UpdateStudent
+        └── pages/             # Login, StudentList, AddStudent, UpdateStudent, StudentForm
 ```
 
 ## Setup

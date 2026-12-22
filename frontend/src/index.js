@@ -1,6 +1,7 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
-import './index.css';
+// Shared styles first, so each page's own CSS can override them
+import './css/global.css';
 import App from './App';
 import reportWebVitals from './reportWebVitals';
 

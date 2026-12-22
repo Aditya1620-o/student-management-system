@@ -5,7 +5,6 @@ import StudentList from './pages/StudentList';
 import AddStudent from './pages/AddStudent';
 import UpdateStudent from './pages/UpdateStudent';
 import Navbar from './Layout/Navbar';
-import './css/global.css';
 
 function App() {
   const [isAuthenticated, setIsAuthenticated] = React.useState(!!localStorage.getItem('token'));
