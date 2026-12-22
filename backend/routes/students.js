@@ -30,9 +30,24 @@ router.param('id', (req, res, next, id) => {
 
 const pickFields = ({ name, roll, email, phone, age, course }) => ({ name, roll, email, phone, age, course });
 
+// Build a MongoDB filter from the search text.
+// Matches name or course (partial, case-insensitive) or the exact roll number.
+function buildSearchFilter(search) {
+  const text = (search || '').trim();
+  if (!text) return {}; // no search = all students
+
+  // Escape special characters so the text is treated literally (e.g. "C++").
+  const regex = new RegExp(text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
+  const conditions = [{ name: regex }, { course: regex }];
+  if (/^\d+$/.test(text)) conditions.push({ roll: Number(text) });
+  return { $or: conditions };
+}
+
+// GET /api/students?search=abc
 router.get('/students', auth, async (req, res) => {
   try {
-    const students = await Student.find().sort({ roll: 1 });
+    const filter = buildSearchFilter(req.query.search);
+    const students = await Student.find(filter).sort({ roll: 1 });
     res.json(students);
   } catch (err) {
     handleError(err, res);

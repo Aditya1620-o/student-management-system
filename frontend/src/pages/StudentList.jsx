@@ -5,18 +5,22 @@ import "../css/studentList.css";
 
 const StudentList = () => {
   const [students, setStudents] = useState([]);
+  const [search, setSearch] = useState('');
 
+  // Ask the backend for students matching the search text.
   const fetchStudents = useCallback(async () => {
     try {
-      const res = await api.get('/students');
+      const res = await api.get('/students', { params: { search } });
       setStudents(res.data);
     } catch (err) {
       if (err.response?.status !== 401) alert(errorMessage(err, 'Failed to fetch students'));
     }
-  }, []);
+  }, [search]);
 
+  // Wait 300ms after the user stops typing, then search (avoids a request per key press).
   useEffect(() => {
-    fetchStudents();
+    const timer = setTimeout(fetchStudents, 300);
+    return () => clearTimeout(timer);
   }, [fetchStudents]);
 
   const handleDelete = async (id) => {
@@ -33,7 +37,16 @@ const StudentList = () => {
   return (
     <div className="container">
       <h1>Student's List</h1>
-      <Link to="/add-student" className="btn-primary">Add Student</Link>
+      <div className="list-toolbar">
+        <Link to="/add-student" className="btn-primary">Add Student</Link>
+        <input
+          type="search"
+          className="search-input"
+          placeholder="Search by name, roll or course"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+        />
+      </div>
       <table className="student-table">
         <thead>
           <tr>
@@ -48,7 +61,7 @@ const StudentList = () => {
         </thead>
         <tbody>
           {students.length === 0 && (
-            <tr><td colSpan="7">No students yet.</td></tr>
+            <tr><td colSpan="7">{search ? 'No students match your search.' : 'No students yet.'}</td></tr>
           )}
           {students.map((student) => (
             <tr key={student._id}>

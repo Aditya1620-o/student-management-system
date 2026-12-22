@@ -33,3 +33,19 @@ h1{
   font-weight: bold;
   font-style: italic;
 }
+/* Row holding the Add button and the search box */
+.list-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.search-input {
+  padding: 0.6rem 0.9rem;
+  min-width: 280px;
+  border: 1px solid #cb37fc;
+  border-radius: 5px;
+  font-size: 1rem;
+}
