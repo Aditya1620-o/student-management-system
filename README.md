@@ -21,6 +21,32 @@ A full-stack (MERN) web app where an admin logs in and manages student records: 
 - **Protected API**: every student route requires a valid token
 - **Admin account created automatically** from environment variables on first start
 
+## Screenshots
+
+### Login
+![Login page](docs/screenshots/login.png)
+
+### Student list
+![Student list with search and pagination](docs/screenshots/student-list.png)
+
+### Delete confirmation
+![Delete confirmation popup](docs/screenshots/delete-popup.png)
+
+### Add student
+![Add student form](docs/screenshots/add-student.png)
+
+### Edit student
+![Edit student form](docs/screenshots/edit-student.png)
+
+### Keyboard focus
+![Keyboard focus outline on the Logout button](docs/screenshots/keyboard-focus.png)
+
+### Mobile
+
+| Login | Student list | Add student |
+|:---:|:---:|:---:|
+| <img src="docs/screenshots/mobile-login.png" alt="Login on mobile" width="250"> | <img src="docs/screenshots/mobile-student-list.png" alt="Student list on mobile" width="250"> | <img src="docs/screenshots/mobile-add-student.png" alt="Add student on mobile" width="250"> |
+
 ## Tech Stack
 
 | Layer    | Technology |
